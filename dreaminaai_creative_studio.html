@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreaminaAI — Create Anything You Imagine</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Instrument Serif for editorial italic contrast -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Instrument Serif', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#08090d',
+                        glass: 'rgba(20, 22, 30, 0.55)',
+                        glassLight: 'rgba(255, 255, 255, 0.04)',
+                        glassHover: 'rgba(255, 255, 255, 0.08)',
+                    },
+                    animation: {
+                        'blob-slow': 'blob 18s infinite alternate',
+                        'blob-reverse': 'blobReverse 22s infinite alternate',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.2s linear infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(40px, -30px) scale(1.12)' },
+                            '100%': { transform: 'translate(-20px, 25px) scale(0.95)' },
+                        },
+                        blobReverse: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(-50px, 35px) scale(1.15)' },
+                            '100%': { transform: 'translate(30px, -20px) scale(0.9)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.75 },
+                            '50%': { opacity: 1 },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Glassmorphism & Scrollbar Utilities */
+        body {
+            background-color: #08090d;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+
+        /* Frosted Glass Surfaces */
+        .glass-sidebar {
+            background: rgba(12, 14, 20, 0.65);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .glass-panel {
+            background: rgba(20, 23, 32, 0.52);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(22, 25, 35, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(32, 36, 50, 0.65);
+            border-color: rgba(125, 211, 252, 0.28);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.08);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .glass-pill:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .glass-modal {
+            background: rgba(14, 16, 23, 0.85);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Active Mode Toggle Pill (White-Cyan Luminous Pill from Screenshot) */
+        .mode-pill-active {
+            background: linear-gradient(135deg, #ffffff 0%, #e0f7fa 60%, #bae6fd 100%);
+            color: #08090d;
+            box-shadow: 0 0 20px rgba(186, 230, 253, 0.35);
+        }
+
+        /* Custom Thin Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        /* Subtle Noise Texture Overlay */
+        .bg-noise {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Canvas Grid Background */
+        .canvas-grid {
+            background-size: 28px 28px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Ambient Animated Mesh Gradient Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#08090d]">
+        <div class="absolute inset-0 bg-noise opacity-60"></div>
+        <!-- Top-Center Cyan/Indigo Aurora -->
+        <div class="absolute -top-32 left-1/3 w-[520px] h-[420px] rounded-full bg-cyan-500/15 blur-[130px] animate-blob-slow"></div>
+        <!-- Mid-Left Indigo/Violet Glow -->
+        <div class="absolute top-1/4 -left-24 w-[460px] h-[460px] rounded-full bg-indigo-600/15 blur-[140px] animate-blob-reverse"></div>
+        <!-- Bottom-Right Emerald/Teal Ambient Light -->
+        <div class="absolute bottom-0 right-1/4 w-[500px] h-[380px] rounded-full bg-emerald-500/10 blur-[140px] animate-blob-slow"></div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- Main App Shell -->
+    <div class="relative z-10 flex min-h-screen">
+
+        <!-- LEFT COLLAPSIBLE GLASS SIDEBAR -->
+        <aside id="sidebar" class="glass-sidebar fixed lg:sticky top-0 left-0 z-40 h-screen w-64 flex-shrink-0 flex flex-col justify-between transition-all duration-300 -translate-x-full lg:translate-x-0 select-none">
+            
+            <!-- Top Logo & Collapse Trigger -->
+            <div class="p-4 flex items-center justify-between border-b border-white/[0.05]">
+                <a href="#" onclick="resetToHome()" class="flex items-center gap-2.5 group">
+                    <!-- Custom Sparkling Star Brand SVG -->
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 via-sky-400 to-indigo-500 p-[1px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-[#0b0e17]/90 rounded-[11px] flex items-center justify-center">
+                            <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="sidebar-label flex items-baseline tracking-tight">
+                        <span class="font-bold text-[17px] text-white">Dreamina</span>
+                        <span class="font-light text-[17px] text-cyan-300 ml-0.5">AI</span>
+                    </div>
+                </a>
+                <button onclick="toggleSidebarCollapse()" title="Collapse Sidebar" class="hidden lg:flex p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors">
+                    <i data-lucide="panel-left" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Navigation Menu -->
+            <div class="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+                
+                <!-- Primary Navigation -->
+                <nav class="space-y-1">
+                    <button onclick="switchMainView('create')" id="nav-create" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-white/10 text-white border border-white/10 shadow-sm transition-all">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-cyan-300 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">Create</span>
+                    </button>
+                    <button onclick="switchMainView('explore')" id="nav-explore" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <i data-lucide="compass" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">Explore</span>
+                    </button>
+                    <button onclick="switchWorkspaceMode('canvas')" id="nav-canvas" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="layout-grid" class="w-4 h-4 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Canvas</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-500/20 text-amber-300 border border-amber-400/20">Hot</span>
+                    </button>
+                </nav>
+
+                <!-- Studios Section -->
+                <div class="space-y-1 pt-2 border-t border-white/[0.05]">
+                    <button onclick="activatePreset('Marketing Studio', 'AI Image', 'Commercial luxury product photography of crystal perfume bottle on obsidian stone, dramatic rim lighting, 8k editorial ad')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="shopping-bag" class="w-4 h-4 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Marketing Studio</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/20">New</span>
+                    </button>
+                    <button onclick="activatePreset('Influencer Studio', 'AI Image', 'Hyper-realistic street style fashion portrait of a futuristic digital creator in Tokyo neon rain, shallow depth of field')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="user-check" class="w-4 h-4 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Influencer Studio</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">Beta</span>
+                    </button>
+                    <button onclick="activatePreset('Motion Studio', 'AI Video', 'Smooth FPV drone camera sweeping through a bioluminescent floating canyon at twilight, cinematic motion blur')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="wind" class="w-4 h-4 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Motion Studio</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">Beta</span>
+                    </button>
+                    <button onclick="activatePreset('Drama Studio', 'AI Agent', 'Write a 3-scene sci-fi noir screenplay & storyboard about an AI archivist discovering memories inside an abandoned orbital station.')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="clapperboard" class="w-4 h-4 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Drama Studio</span>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Models & Tools Section -->
+                <div class="space-y-1 pt-2 border-t border-white/[0.05]">
+                    <button onclick="selectPromptTab('AI Image')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <i data-lucide="image" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">AI Image</span>
+                    </button>
+                    <button onclick="selectPromptTab('AI Video')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <i data-lucide="video" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">AI Video</span>
+                    </button>
+                    <button onclick="selectPromptTab('AI Audio')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="audio-waveform" class="w-4 h-4 text-sky-400 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Seed Audio 1.5</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-cyan-500/20 text-cyan-300">New</span>
+                    </button>
+                    <button onclick="selectPromptTab('AI Image'); setModel('Seedream 5.5')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <span class="flex items-center gap-3 truncate">
+                            <i data-lucide="aperture" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+                            <span class="sidebar-label truncate">Seedream 5.5</span>
+                        </span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-semibold rounded bg-cyan-500/20 text-cyan-300">New</span>
+                    </button>
+                    <button onclick="scrollToTools()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <i data-lucide="grid" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">All tools</span>
+                    </button>
+                    <button onclick="openApiModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+                        <i data-lucide="folder-kanban" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="sidebar-label truncate">Assets & API Hub</span>
+                    </button>
+                </div>
+
+                <!-- Live Generative Sessions History -->
+                <div class="pt-3 border-t border-white/[0.05] sidebar-label">
+                    <div class="flex items-center justify-between px-3 mb-2">
+                        <span class="text-xs font-medium text-gray-400">Generative sessions</span>
+                        <span id="sessionCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
+                    </div>
+                    <div id="sessionsList" class="space-y-1.5 px-1">
+                        <div class="px-2 py-2.5 rounded-xl bg-white/[0.02] border border-dashed border-white/[0.07] text-[11px] text-gray-500 text-center">
+                            Generate an image or storyboard to save sessions here
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvases List -->
+                <div class="pt-2 border-t border-white/[0.05] sidebar-label">
+                    <div class="flex items-center justify-between px-3 mb-1.5">
+                        <span class="text-xs font-medium text-gray-400">Canvases</span>
+                        <button onclick="switchWorkspaceMode('canvas')" class="text-[11px] text-cyan-400 hover:underline">+ New</button>
+                    </div>
+                    <p class="px-3 text-[11px] text-gray-500">Infinite spatial moodboard ready</p>
+                </div>
+
+            </div>
+
+            <!-- Sidebar Bottom Status Pill -->
+            <div class="p-3 border-t border-white/[0.06] sidebar-label">
+                <div onclick="openApiModal()" class="cursor-pointer p-2.5 rounded-xl bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 border border-cyan-400/20 hover:border-cyan-400/40 transition-all flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-xs font-medium text-gray-200">Gemini AI Connected</span>
+                    </div>
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-cyan-300"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE AREA -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- TOP TRANSPARENT HEADER BAR -->
+            <header class="sticky top-0 z-20 px-4 sm:px-8 py-3.5 flex items-center justify-between backdrop-blur-md bg-[#08090d]/40 border-b border-white/[0.04]">
+                <!-- Left: Mobile Hamburger + Breadcrumb / Quick Uzbek Toggle -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl glass-pill text-gray-300 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.06] text-xs text-gray-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        <span>Studio v5.5</span>
+                        <span class="text-white/20">|</span>
+                        <button onclick="toggleLangHint()" id="langHintBtn" class="hover:text-cyan-300 transition-colors flex items-center gap-1">
+                            <i data-lucide="globe" class="w-3 h-3"></i>
+                            <span>EN / UZ Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Unlimited Upgrade + API Settings + Profile -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- Unlimited Upgrade Button matching screenshot -->
+                    <div class="relative group">
+                        <span class="absolute -top-2.5 right-2 px-1.5 py-[1px] text-[9px] font-bold tracking-wide uppercase rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-black shadow-md">
+                            unlimited
+                        </span>
+                        <button onclick="openUpgradeModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-pill text-xs font-medium text-white hover:border-cyan-400/40 transition-all">
+                            <i data-lucide="diamond" class="w-3.5 h-3.5 text-cyan-300"></i>
+                            <span>Upgrade</span>
+                        </button>
+                    </div>
+
+                    <!-- API Configuration Button -->
+                    <button onclick="openApiModal()" title="API Keys & Model Integrations" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-xs font-medium text-gray-200 hover:text-cyan-300 transition-all">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span class="hidden md:inline">API Setup</span>
+                    </button>
+
+                    <!-- Notifications -->
+                    <button onclick="showToast('All AI engines (Gemini 3.1 Image & Agent) are online!')" class="p-2 rounded-full glass-pill text-gray-300 hover:text-white transition-all relative">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    </button>
+
+                    <!-- Sign In / Studio Profile Pill -->
+                    <button onclick="openApiModal()" class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-white text-black hover:bg-cyan-50 text-xs font-semibold transition-all shadow-lg shadow-white/10">
+                        <div class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center text-[10px] font-bold">
+                            AI
+                        </div>
+                        <span>Pro Studio</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- HERO & PROMPT COMPOSER VIEW -->
+            <main id="createWorkspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 pb-16 space-y-10">
+
+                <!-- Hero Heading & Generate/Canvas Segmented Toggle -->
+                <section class="text-center space-y-5 pt-2">
+                    <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-white">
+                        Create <span class="font-serif italic font-normal text-4xl sm:text-6xl bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent px-1">anything</span> you imagine
+                    </h1>
+                    <p id="uzbekSubtitle" class="hidden text-xs text-cyan-300/80 max-w-md mx-auto">
+                        O'zbek yoki ingliz tilida g'oyangizni yozing — sun'iy intellekt rasm, ssenariy va kreativ kontent yaratadi.
+                    </p>
+
+                    <!-- Segmented Pill Switch (Generate vs Canvas) -->
+                    <div class="inline-flex items-center p-1 rounded-full glass-panel">
+                        <button onclick="switchWorkspaceMode('generate')" id="toggle-generate" class="mode-pill-active px-7 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200">
+                            Generate
+                        </button>
+                        <button onclick="switchWorkspaceMode('canvas')" id="toggle-canvas" class="px-7 py-1.5 rounded-full text-xs sm:text-sm font-medium text-gray-300 hover:text-white transition-all duration-200">
+                            Canvas
+                        </button>
+                    </div>
+                </section>
+
+                <!-- GENERATE MODE CONTAINER -->
+                <div id="generateContainer" class="space-y-10">
+
+                    <!-- CENTRAL GLASSMORPHIC AI PROMPT BOX -->
+                    <section class="max-w-4xl mx-auto">
+                        <div class="glass-panel rounded-3xl p-3 sm:p-4 transition-all duration-300 focus-within:border-cyan-400/40 focus-within:shadow-[0_0_50px_rgba(34,211,238,0.12)]">
+                            
+                            <!-- Top Modality Tabs inside Prompt Box -->
+                            <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-3 mb-2 border-b border-white/[0.06] no-scrollbar">
+                                <button onclick="selectPromptTab('AI Agent')" data-tab="AI Agent" class="prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all whitespace-nowrap">
+                                    <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                                    <span>AI Agent</span>
+                                </button>
+                                <button onclick="selectPromptTab('AI Image')" data-tab="AI Image" class="prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/10 transition-all whitespace-nowrap">
+                                    <i data-lucide="image" class="w-3.5 h-3.5 text-cyan-300"></i>
+                                    <span>AI Image</span>
+                                </button>
+                                <button onclick="selectPromptTab('AI Video')" data-tab="AI Video" class="prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all whitespace-nowrap">
+                                    <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+                                    <span>AI Video</span>
+                                </button>
+                                <button onclick="selectPromptTab('AI Audio')" data-tab="AI Audio" class="prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all whitespace-nowrap">
+                                    <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                                    <span>AI Audio</span>
+                                </button>
+                                <button onclick="selectPromptTab('AI Music')" data-tab="AI Music" class="prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all whitespace-nowrap">
+                                    <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                                    <span>AI Music</span>
+                                </button>
+
+                                <!-- Magic Prompt Enhancer Chip -->
+                                <button onclick="enhancePromptWithAI()" id="magicEnhanceBtn" class="ml-auto flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/20 text-[11px] font-medium transition-all whitespace-nowrap">
+                                    <i data-lucide="wand-2" class="w-3 h-3"></i>
+                                    <span>Enhance</span>
+                                </button>
+                            </div>
+
+                            <!-- Input Area: Reference Image Upload Slot + Prompt Textarea -->
+                            <div class="flex flex-col sm:flex-row gap-3.5 items-start py-1">
+                                <!-- Dashed Glass Upload Tile -->
+                                <label for="refImageInput" class="relative group cursor-pointer w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-dashed border-white/20 hover:border-cyan-400/50 flex flex-col items-center justify-center flex-shrink-0 overflow-hidden transition-all" title="Upload reference image for Image-to-Image editing">
+                                    <img id="refPreviewImg" src="" alt="Reference" class="hidden w-full h-full object-cover">
+                                    <div id="refPlaceholder" class="flex flex-col items-center justify-center text-gray-400 group-hover:text-cyan-300">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                        <span class="text-[9px] mt-0.5">Ref</span>
+                                    </div>
+                                    <button type="button" id="clearRefBtn" onclick="clearReferenceImage(event)" class="hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-black/80 text-white flex items-center justify-center text-[10px] hover:bg-red-500">
+                                        ×
+                                    </button>
+                                    <input type="file" id="refImageInput" accept="image/*" class="hidden" onchange="handleReferenceUpload(event)">
+                                </label>
+
+                                <!-- Main Prompt Textarea -->
+                                <div class="flex-1 w-full">
+                                    <textarea id="promptInput" rows="3" placeholder="Describe the image you imagine, or upload a reference photo to restyle... (e.g., Futuristic Samarkand observatory under a turquoise nebula, glass architecture, 8k)" class="w-full bg-transparent text-sm sm:text-[15px] text-white placeholder-gray-500 focus:outline-none resize-none leading-relaxed"></textarea>
+                                    
+                                    <!-- Quick Suggestion Chips -->
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-[11px] text-gray-500">Try:</span>
+                                        <button onclick="setQuickPrompt('Cyberpunk silk road nomad wearing holographic glass armor in Samarkand at twilight, cinematic 35mm')" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] hover:bg-white/10 text-gray-300 transition-colors">
+                                            Cyberpunk Silk Road
+                                        </button>
+                                        <button onclick="setQuickPrompt('Translucent frosted glass sports car floating above neon Tokyo wet asphalt, volumetric mist')" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] hover:bg-white/10 text-gray-300 transition-colors">
+                                            Frosted Glass Concept Car
+                                        </button>
+                                        <button onclick="setQuickPrompt('Editorial high-fashion portrait with iridescent liquid chrome reflections, Vogue cover style')" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] hover:bg-white/10 text-gray-300 transition-colors">
+                                            Liquid Chrome Editorial
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Control Bar inside Prompt Box -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 border-t border-white/[0.06]">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    
+                                    <!-- Model Selector Dropdown -->
+                                    <div class="relative">
+                                        <select id="modelSelect" onchange="updateModelBadge()" class="appearance-none pl-7 pr-7 py-1.5 rounded-full glass-pill text-xs font-medium text-gray-200 focus:outline-none focus:border-cyan-400/50 cursor-pointer">
+                                            <option value="Seedream 5.5" class="bg-[#0e1118]">Seedream 5.5 (Gemini 3.1)</option>
+                                            <option value="Seedance 2.5 Pro" class="bg-[#0e1118]">Seedance 2.5 Pro</option>
+                                            <option value="Gemini 3 Flash Agent" class="bg-[#0e1118]">Gemini 3 Flash Agent</option>
+                                            <option value="Veo 2 Cinema" class="bg-[#0e1118]">Veo 2 Cinema</option>
+                                        </select>
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-300 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        <i data-lucide="chevron-down" class="w-3 h-3 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    </div>
+
+                                    <!-- Omni Reference Toggle Pill -->
+                                    <button type="button" id="omniToggleBtn" onclick="toggleOmniRef()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-xs text-gray-300 hover:text-white transition-all">
+                                        <i data-lucide="scan-face" class="w-3.5 h-3.5 text-gray-400"></i>
+                                        <span>Omni reference</span>
+                                    </button>
+
+                                    <!-- Aspect Ratio & Resolution Pill -->
+                                    <div class="flex items-center rounded-full glass-pill px-2.5 py-1 gap-1.5 text-xs text-gray-300">
+                                        <i data-lucide="crop" class="w-3.5 h-3.5 text-gray-400"></i>
+                                        <select id="aspectRatioSelect" class="bg-transparent text-xs text-gray-200 focus:outline-none cursor-pointer">
+                                            <option value="16:9" class="bg-[#0e1118]">16:9</option>
+                                            <option value="9:16" class="bg-[#0e1118]">9:16</option>
+                                            <option value="1:1" class="bg-[#0e1118]">1:1</option>
+                                            <option value="4:3" class="bg-[#0e1118]">4:3</option>
+                                        </select>
+                                        <span class="text-white/20">·</span>
+                                        <select id="resolutionSelect" class="bg-transparent text-xs text-gray-200 focus:outline-none cursor-pointer">
+                                            <option value="1080P" class="bg-[#0e1118]">1080P</option>
+                                            <option value="720P" class="bg-[#0e1118]">720P</option>
+                                            <option value="4K" class="bg-[#0e1118]">4K Ultra</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Duration Pill (Visible especially in Video/Audio modes) -->
+                                    <div id="durationControl" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-xs text-gray-300">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i>
+                                        <select id="durationSelect" class="bg-transparent text-xs text-gray-200 focus:outline-none cursor-pointer">
+                                            <option value="5s" class="bg-[#0e1118]">5s</option>
+                                            <option value="10s" class="bg-[#0e1118]">10s</option>
+                                            <option value="15s" class="bg-[#0e1118]">15s</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Glowing Circular Submit Button -->
+                                <button id="generateSubmitBtn" onclick="handleGenerate()" title="Generate with AI" class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 via-sky-300 to-white text-black flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.5)] hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.5]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- LIVE GENERATION PROGRESS & INLINE OUTPUT DRAWER -->
+                        <div id="generationOutputArea" class="hidden mt-5 glass-panel rounded-3xl p-5 border border-cyan-400/25 space-y-4">
+                            <!-- Progress Header -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div id="genSpinner" class="w-4 h-4 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></div>
+                                    <span id="genStatusText" class="text-xs sm:text-sm font-medium text-cyan-200">Synthesizing neural canvas with Gemini 3.1...</span>
+                                </div>
+                                <span id="genPercentText" class="text-xs font-mono text-cyan-400">24%</span>
+                            </div>
+                            <!-- Animated Progress Bar -->
+                            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                <div id="genProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 w-1/4 transition-all duration-300"></div>
+                            </div>
+
+                            <!-- Result Viewport -->
+                            <div id="genResultContainer" class="hidden pt-2"></div>
+                        </div>
+                    </section>
+
+                    <!-- FEATURED TOOLS CAROUSEL & 2x3 GLASS GRID (Matching Screenshot Layout) -->
+                    <section id="featuredToolsSection" class="space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                            
+                            <!-- Left Large Hero Feature Card (Drama Studio Carousel) -->
+                            <div class="lg:col-span-4 relative rounded-2xl overflow-hidden glass-card group min-h-[210px] flex flex-col justify-end p-5 cursor-pointer" onclick="activatePreset('Drama Studio', 'AI Agent', 'Create a cinematic 4-scene sci-fi drama script with camera angles, lighting cues, and character dialogue set in Neo-Tashkent 2099.')">
+                                <!-- Background Artwork -->
+                                <img id="heroCarouselImg" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/800x500/111827/38bdf8?text=Drama+Studio'" alt="Drama Studio" class="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#08090d] via-[#08090d]/40 to-transparent"></div>
+                                
+                                <div class="relative z-10 flex items-end justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 mb-1.5">Featured Suite</span>
+                                        <h3 id="heroCarouselTitle" class="font-serif italic text-2xl text-white tracking-wide">Dreamina Drama Studio</h3>
+                                        <p id="heroCarouselDesc" class="text-xs text-gray-300 mt-0.5">Create better stories your way</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                                        <button onclick="cycleHeroCarousel(-1)" class="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-white/20">
+                                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button onclick="cycleHeroCarousel(1)" class="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-white/20">
+                                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right 2x3 Grid of Studio Workflow Cards -->
+                            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                
+                                <!-- Card 1: Drama Studio -->
+                                <div onclick="activatePreset('Drama Studio', 'AI Agent', 'Write a dramatic neo-noir monologue and visual shot list for a detective standing under neon rain.')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Drama'" alt="Drama Studio" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-semibold text-white truncate">Drama Studio</h4>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">From script to screen with AI Agent</p>
+                                    </div>
+                                </div>
+
+                                <!-- Card 2: Marketing Studio -->
+                                <div onclick="activatePreset('Marketing Studio', 'AI Image', 'Minimalist frosted glass skincare serum bottle suspended in crystal water splash, studio commercial lighting, 8k')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Ads'" alt="Marketing Studio" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-semibold text-white truncate">Marketing Studio</h4>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">Make a hit with Marketing Ads</p>
+                                    </div>
+                                </div>
+
+                                <!-- Card 3: Smart Edit -->
+                                <div onclick="activatePreset('Smart Edit', 'AI Image', 'Transform this scene into a golden hour cyberpunk metropolis with reflective glass skyscrapers')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Edit'" alt="Smart Edit" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-semibold text-white truncate">Smart edit</h4>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">Target every edit with precision</p>
+                                    </div>
+                                </div>
+
+                                <!-- Card 4: Canvas -->
+                                <div onclick="switchWorkspaceMode('canvas')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Canvas'" alt="Canvas" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-semibold text-white truncate">Canvas</h4>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">Your creative spatial workspace</p>
+                                    </div>
+                                </div>
+
+                                <!-- Card 5: Video Recreator -->
+                                <div onclick="activatePreset('Video Recreator', 'AI Video', 'High-fashion runway model walking through holographic light beams, slow motion 120fps, Seedance 2.5')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Video'" alt="Video Recreator" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h4 class="text-xs font-semibold text-white truncate">Video recreator</h4>
+                                            <span class="px-1 py-[1px] text-[9px] rounded bg-cyan-500/20 text-cyan-300">New</span>
+                                        </div>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">Recreate videos your way</p>
+                                    </div>
+                                </div>
+
+                                <!-- Card 6: Edit Segment -->
+                                <div onclick="activatePreset('Edit Segment', 'AI Video', 'Replace sky with a giant ringed gas planet above misty mountain peaks, seamless camera tracking')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+                                    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/160x120/1e293b/38bdf8?text=Segment'" alt="Edit Segment" class="w-20 h-16 rounded-xl object-cover flex-shrink-0 border border-white/10">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-semibold text-white truncate">Edit segment</h4>
+                                        <p class="text-[11px] text-gray-400 line-clamp-2 mt-0.5">Retake any moment seamlessly</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- HOT TEMPLATES CURATED GALLERY -->
+                    <section id="hotTemplatesSection" class="space-y-4 pt-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <h2 class="text-sm sm:text-base font-semibold text-white">Hot templates</h2>
+                                <div class="hidden sm:flex items-center gap-1.5">
+                                    <button onclick="filterTemplates('all')" class="tpl-filter active px-3 py-1 rounded-full text-xs bg-white/10 text-white">All</button>
+                                    <button onclick="filterTemplates('editorial')" class="tpl-filter px-3 py-1 rounded-full text-xs text-gray-400 hover:text-white">Editorial</button>
+                                    <button onclick="filterTemplates('architecture')" class="tpl-filter px-3 py-1 rounded-full text-xs text-gray-400 hover:text-white">Architecture</button>
+                                    <button onclick="filterTemplates('scifi')" class="tpl-filter px-3 py-1 rounded-full text-xs text-gray-400 hover:text-white">Sci-Fi</button>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-400">Click any card to remix prompt</span>
+                        </div>
+
+                        <div id="templatesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                            <!-- Populated dynamically via JS for clean filtering and instant Remix -->
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- INTERACTIVE SPATIAL CANVAS MODE (Toggled via "Canvas" pill) -->
+                <div id="canvasContainer" class="hidden space-y-4">
+                    <div class="glass-panel rounded-3xl p-4 sm:p-6 min-h-[540px] canvas-grid relative overflow-hidden flex flex-col justify-between">
+                        <!-- Canvas Toolbar -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-xs font-semibold text-cyan-200">
+                                    Spatial Infinite Canvas
+                                </span>
+                                <span class="text-xs text-gray-400">Drag cards to arrange your storyboard moodboard</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="addCanvasNote()" class="px-3 py-1.5 rounded-full glass-pill text-xs text-white hover:border-cyan-400/40 flex items-center gap-1.5">
+                                    <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-300"></i>
+                                    <span>+ Add Direction Note</span>
+                                </button>
+                                <button onclick="switchWorkspaceMode('generate')" class="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold">
+                                    + Generate New Asset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Board Area -->
+                        <div id="spatialBoard" class="relative flex-1 min-h-[420px] my-4">
+                            <!-- Default Starter Node -->
+                            <div class="canvas-node absolute top-4 left-4 w-64 glass-panel rounded-2xl p-3 cursor-move select-none border border-white/15">
+                                <img src="https://images.unsplash.com/photo-1614728263952-84ea256f9679?auto=format&fit=crop&w=500&q=80" alt="Concept" class="w-full h-36 object-cover rounded-xl mb-2 pointer-events-none">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-medium text-cyan-300">Scene 01 · Keyframe</span>
+                                    <span class="text-[10px] text-gray-400">Seedream 5.5</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1">Orbital glass observatory over azure horizon</p>
+                            </div>
+
+                            <div class="canvas-node absolute top-12 left-72 sm:left-80 w-60 glass-panel rounded-2xl p-3.5 cursor-move select-none border border-indigo-400/25">
+                                <span class="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">Director's Note</span>
+                                <p class="text-xs text-gray-200 mt-1.5 leading-relaxed">
+                                    Keep lighting cold cyan (#38bdf8) on glass edges with warm tungsten highlights inside the cabin.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- API CONFIGURATION & DEPLOYMENT MODAL -->
+    <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="glass-modal w-full max-w-2xl rounded-3xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-white">AI API Integrations & Key Vault</h3>
+                        <p class="text-xs text-gray-400">Built-in Gemini runtime active • Configure external engines for Vercel/Production</p>
+                    </div>
+                </div>
+                <button onclick="closeApiModal()" class="p-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- API Inputs -->
+            <div class="space-y-4">
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span class="text-xs text-emerald-200"><strong>Gemini 3.1 Flash Image & Gemini 3 Flash Agent</strong> are natively wired and ready to run immediately!</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Custom Google Gemini API Key (Optional)</label>
+                        <input type="password" id="customGeminiKey" placeholder="AIzaSy... (Leave blank for built-in)" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">fal.ai / Seedance Video API Key</label>
+                        <input type="password" id="falApiKey" placeholder="fal_key_..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Replicate API Token (Flux / Kling)</label>
+                        <input type="password" id="replicateKey" placeholder="r8_..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">ElevenLabs Voice & Seed Audio Key</label>
+                        <input type="password" id="elevenLabsKey" placeholder="xi_..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <!-- Developer Integration Snippet -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-gray-300">Vercel Edge Route Example (`api/generate-video.js`)</span>
+                        <button onclick="copyIntegrationSnippet()" class="text-[11px] text-cyan-400 hover:underline flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Copy snippet
+                        </button>
+                    </div>
+                    <pre id="integrationSnippet" class="p-3 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-cyan-200 overflow-x-auto leading-relaxed">// Connect Seedance / Kling Video via fal.ai in production
+const res = await fetch("https://queue.fal.run/fal-ai/kling-video/v1.6/pro/text-to-video", {
+  method: "POST",
+  headers: { "Authorization": `Key ${process.env.FAL_KEY}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ prompt, aspect_ratio: "16:9", duration: "5" })
+});</pre>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+                <button onclick="closeApiModal()" class="px-4 py-2 rounded-full glass-pill text-xs text-gray-300 hover:text-white">Cancel</button>
+                <button onclick="saveApiKeys()" class="px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-300 text-black text-xs font-semibold shadow-lg shadow-cyan-500/20">
+                    Save Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNLIMITED UPGRADE MODAL -->
+    <div id="upgradeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="glass-modal w-full max-w-lg rounded-3xl p-6 text-center space-y-5 relative">
+            <button onclick="closeUpgradeModal()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-gray-400">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-400 to-emerald-400 flex items-center justify-center text-black shadow-lg shadow-cyan-500/30">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-white">DreaminaAI Unlimited Studio</h3>
+                <p class="text-xs text-gray-400 mt-1">4K Seedream 5.5 renders, Seedance 2.5 Pro cinema & priority Gemini Agent workflows</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-left">
+                <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                    <span class="text-xs text-gray-400">Creator</span>
+                    <div class="text-xl font-bold text-white mt-1">$19<span class="text-xs font-normal text-gray-400">/mo</span></div>
+                    <ul class="text-[11px] text-gray-300 mt-2.5 space-y-1">
+                        <li>• 2,500 Fast Credits</li>
+                        <li>• Seedream 5.5 HD</li>
+                        <li>• Commercial License</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-gradient-to-b from-cyan-500/15 to-indigo-500/10 border border-cyan-400/40">
+                    <span class="text-xs text-cyan-300 font-semibold">Unlimited Pro</span>
+                    <div class="text-xl font-bold text-white mt-1">$49<span class="text-xs font-normal text-gray-400">/mo</span></div>
+                    <ul class="text-[11px] text-gray-200 mt-2.5 space-y-1">
+                        <li>• Unlimited Relaxed Gens</li>
+                        <li>• 4K Upscale & Omni Ref</li>
+                        <li>• Full API Webhook Access</li>
+                    </ul>
+                </div>
+            </div>
+            <button onclick="closeUpgradeModal(); showToast('Pro Studio trial activated in your workspace!')" class="w-full py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-cyan-50 transition-all">
+                Activate Unlimited Workspace
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl glass-modal border border-cyan-400/30 text-xs text-white shadow-2xl transition-all">
+        <i data-lucide="sparkles" class="w-4 h-4 text-cyan-300 flex-shrink-0"></i>
+        <span id="toastMessage">Ready</span>
+    </div>
+
+    <!-- APPLICATION LOGIC & REAL GEMINI API INTEGRATION -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Application State
+        const state = {
+            activeTab: 'AI Image',
+            workspaceMode: 'generate',
+            omniReference: false,
+            refImageBase64: null,
+            refImageMime: null,
+            sessions: [],
+            heroSlideIndex: 0,
+            customGeminiKey: localStorage.getItem('dreamina_gemini_key') || '',
+            falKey: localStorage.getItem('dreamina_fal_key') || '',
+            replicateKey: localStorage.getItem('dreamina_rep_key') || '',
+            elevenLabsKey: localStorage.getItem('dreamina_11_key') || ''
+        };
+
+        // Pre-fill saved keys in modal inputs
+        document.getElementById('customGeminiKey').value = state.customGeminiKey;
+        document.getElementById('falApiKey').value = state.falKey;
+        document.getElementById('replicateKey').value = state.replicateKey;
+        document.getElementById('elevenLabsKey').value = state.elevenLabsKey;
+
+        // Hero Carousel Slides
+        const heroSlides = [
+            {
+                title: "Dreamina Drama Studio",
+                desc: "Create better stories your way",
+                img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=80",
+                prompt: "Write a 3-scene sci-fi noir screenplay & storyboard about an AI archivist discovering memories inside an abandoned orbital station."
+            },
+            {
+                title: "Seedream 5.5 Ultra",
+                desc: "Photorealistic light & glass physics",
+                img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80",
+                prompt: "Iridescent translucent glass sculpture floating over black obsidian water, volumetric cyan sunbeams, 8k octane render"
+            },
+            {
+                title: "Seedance 2.5 Cinema",
+                desc: "Fluid multi-shot camera choreography",
+                img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
+                prompt: "Tracking shot following a futuristic desert rover crossing glowing turquoise dunes under twin moons, 24fps anamorphic"
+            }
+        ];
+
+        // Hot Templates Dataset (Matching editorial & futuristic aesthetics from screenshot)
+        const hotTemplates = [
+            {
+                id: 1,
+                title: "Cyan Hood Portrait",
+                category: "editorial",
+                tab: "AI Image",
+                img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+                prompt: "Avant-garde editorial close-up portrait wearing translucent frosted hood with cobalt blue rim lighting, crisp skin texture, 85mm f/1.4"
+            },
+            {
+                id: 2,
+                title: "Avant-Garde Blonde",
+                category: "editorial",
+                tab: "AI Image",
+                img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=80",
+                prompt: "Minimalist studio fashion portrait of a platinum blonde model wearing tinted rose-amber glasses, soft diffused daylight, Vogue editorial"
+            },
+            {
+                id: 3,
+                title: "Retro Cockpit POV",
+                category: "scifi",
+                tab: "AI Image",
+                img: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=600&q=80",
+                prompt: "First-person POV inside a retro-futuristic spacecraft cockpit overlooking Earth's horizon, analog switches and glowing cyan glass HUD"
+            },
+            {
+                id: 4,
+                title: "Neo-Noir Couture",
+                category: "editorial",
+                tab: "AI Image",
+                img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
+                prompt: "Cinematic Wong Kar-wai inspired fashion portrait with feathered pastel pillbox hat, moody emerald shadows, 35mm Kodak Vision3 film grain"
+            },
+            {
+                id: 5,
+                title: "Brutalist Facade",
+                category: "architecture",
+                tab: "AI Image",
+                img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80",
+                prompt: "Architectural photography of a brutalist concrete and smoked glass tower in golden sunset light, geometric shadows, 24mm tilt-shift lens"
+            }
+        ];
+
+        // Render Hot Templates
+        function renderTemplates(filter = 'all') {
+            const grid = document.getElementById('templatesGrid');
+            const filtered = filter === 'all' ? hotTemplates : hotTemplates.filter(t => t.category === filter);
+            grid.innerHTML = filtered.map(tpl => `
+                <div onclick="remixTemplate(${tpl.id})" class="group relative rounded-2xl overflow-hidden glass-card aspect-[4/5] cursor-pointer">
+                    <img src="${tpl.img}" onerror="this.src='https://placehold.co/400x500/111827/38bdf8?text=${encodeURIComponent(tpl.title)}'" alt="${tpl.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 inset-x-0 p-3 flex flex-col justify-end">
+                        <span class="text-xs font-medium text-white truncate">${tpl.title}</span>
+                        <div class="mt-2 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-[10px] text-cyan-300 font-medium flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Remix Prompt
+                            </span>
+                            <span class="w-6 h-6 rounded-full bg-white text-black flex items-center justify-center">
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        renderTemplates();
+
+        function filterTemplates(cat) {
+            document.querySelectorAll('.tpl-filter').forEach(btn => {
+                btn.classList.remove('bg-white/10', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            event.target.classList.add('bg-white/10', 'text-white');
+            event.target.classList.remove('text-gray-400');
+            renderTemplates(cat);
+        }
+
+        function remixTemplate(id) {
+            const tpl = hotTemplates.find(t => t.id === id);
+            if (!tpl) return;
+            selectPromptTab(tpl.tab);
+            document.getElementById('promptInput').value = tpl.prompt;
+            document.getElementById('promptInput').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Loaded "${tpl.title}" template into prompt box`);
+        }
+
+        // Hero Carousel Controls
+        function cycleHeroCarousel(dir) {
+            state.heroSlideIndex = (state.heroSlideIndex + dir + heroSlides.length) % heroSlides.length;
+            const slide = heroSlides[state.heroSlideIndex];
+            document.getElementById('heroCarouselImg').src = slide.img;
+            document.getElementById('heroCarouselTitle').textContent = slide.title;
+            document.getElementById('heroCarouselDesc').textContent = slide.desc;
+        }
+
+        // Sidebar & Workspace Toggles
+        function toggleSidebarCollapse() {
+            const sb = document.getElementById('sidebar');
+            const labels = document.querySelectorAll('.sidebar-label');
+            if (sb.classList.contains('w-64')) {
+                sb.classList.remove('w-64');
+                sb.classList.add('w-[72px]');
+                labels.forEach(el => el.classList.add('hidden'));
+            } else {
+                sb.classList.remove('w-[72px]');
+                sb.classList.add('w-64');
+                labels.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobileBackdrop');
+            sb.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleLangHint() {
+            const sub = document.getElementById('uzbekSubtitle');
+            sub.classList.toggle('hidden');
+        }
+
+        function switchWorkspaceMode(mode) {
+            state.workspaceMode = mode;
+            const genBtn = document.getElementById('toggle-generate');
+            const canBtn = document.getElementById('toggle-canvas');
+            const genContainer = document.getElementById('generateContainer');
+            const canContainer = document.getElementById('canvasContainer');
+
+            if (mode === 'generate') {
+                genBtn.classList.add('mode-pill-active');
+                genBtn.classList.remove('text-gray-300');
+                canBtn.classList.remove('mode-pill-active');
+                canBtn.classList.add('text-gray-300');
+                genContainer.classList.remove('hidden');
+                canContainer.classList.add('hidden');
+            } else {
+                canBtn.classList.add('mode-pill-active');
+                canBtn.classList.remove('text-gray-300');
+                genBtn.classList.remove('mode-pill-active');
+                genBtn.classList.add('text-gray-300');
+                canContainer.classList.remove('hidden');
+                genContainer.classList.add('hidden');
+            }
+        }
+
+        function switchMainView(view) {
+            switchWorkspaceMode('generate');
+            if (view === 'explore') {
+                document.getElementById('hotTemplatesSection').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function resetToHome() {
+            switchWorkspaceMode('generate');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToTools() {
+            switchWorkspaceMode('generate');
+            document.getElementById('featuredToolsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Prompt Tab Switching
+        function selectPromptTab(tabName) {
+            state.activeTab = tabName;
+            switchWorkspaceMode('generate');
+
+            document.querySelectorAll('.prompt-tab').forEach(btn => {
+                const isMatch = btn.getAttribute('data-tab') === tabName;
+                if (isMatch) {
+                    btn.className = 'prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/10 transition-all whitespace-nowrap';
+                } else {
+                    btn.className = 'prompt-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all whitespace-nowrap';
+                }
+            });
+
+            const input = document.getElementById('promptInput');
+            const modelSelect = document.getElementById('modelSelect');
+
+            const placeholders = {
+                'AI Agent': 'Ask Dreamina AI Agent to write a film script, storyboard breakdown, marketing campaign, or prompt architecture...',
+                'AI Image': 'Describe the image you imagine, or upload a reference photo to restyle... (e.g., Translucent glass temple in misty mountains, 8k)',
+                'AI Video': 'Upload up to 50 references, mixing images, videos, and audio, or describe a cinematic camera movement...',
+                'AI Audio': 'Enter dialogue or narration text to synthesize expressive voiceover with Seed Audio 1.5...',
+                'AI Music': 'Describe genre, mood, BPM, and instruments (e.g., Ambient cyberpunk synthwave with deep analog bass, 110 BPM)...'
+            };
+
+            input.placeholder = placeholders[tabName] || placeholders['AI Image'];
+
+            if (tabName === 'AI Agent') modelSelect.value = 'Gemini 3 Flash Agent';
+            if (tabName === 'AI Image') modelSelect.value = 'Seedream 5.5';
+            if (tabName === 'AI Video') modelSelect.value = 'Seedance 2.5 Pro';
+        }
+
+        function setModel(val) {
+            document.getElementById('modelSelect').value = val;
+        }
+
+        function setQuickPrompt(text) {
+            document.getElementById('promptInput').value = text;
+            document.getElementById('promptInput').focus();
+        }
+
+        function activatePreset(studioName, tab, promptText) {
+            selectPromptTab(tab);
+            document.getElementById('promptInput').value = promptText;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`${studioName} preset loaded`);
+        }
+
+        function toggleOmniRef() {
+            state.omniReference = !state.omniReference;
+            const btn = document.getElementById('omniToggleBtn');
+            if (state.omniReference) {
+                btn.classList.add('border-cyan-400/50', 'bg-cyan-500/15', 'text-cyan-200');
+                showToast('Omni Reference character/style lock enabled');
+            } else {
+                btn.classList.remove('border-cyan-400/50', 'bg-cyan-500/15', 'text-cyan-200');
+            }
+        }
+
+        // Reference Image Upload Handler
+        function handleReferenceUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                const [meta, base64] = dataUrl.split(',');
+                state.refImageMime = meta.match(/:(.*?);/)[1];
+                state.refImageBase64 = base64;
+
+                const img = document.getElementById('refPreviewImg');
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                document.getElementById('refPlaceholder').classList.add('hidden');
+                document.getElementById('clearRefBtn').classList.remove('hidden');
+                showToast('Reference image attached for AI conditioning');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearReferenceImage(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            state.refImageBase64 = null;
+            state.refImageMime = null;
+            document.getElementById('refImageInput').value = '';
+            document.getElementById('refPreviewImg').classList.add('hidden');
+            document.getElementById('refPlaceholder').classList.remove('hidden');
+            document.getElementById('clearRefBtn').classList.add('hidden');
+        }
+
+        // Exponential Backoff Fetch Helper for Gemini API
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429 || response.status >= 500) {
+                        if (attempt === maxRetries) return response;
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return response;
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // Enhance Prompt via Gemini 3 Flash
+        async function enhancePromptWithAI() {
+            const input = document.getElementById('promptInput');
+            const raw = input.value.trim();
+            if (!raw) {
+                showToast('Enter a short idea first to enhance it!');
+                return;
+            }
+            const btn = document.getElementById('magicEnhanceBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i><span>Refining...</span>`;
+            lucide.createIcons();
+
+            try {
+                const apiKey = state.customGeminiKey || "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{
+                            text: `Upgrade this creative prompt into a rich, cinematic, photorealistic AI generation prompt (keep under 45 words, return ONLY the upgraded prompt text without quotes): "${raw}"`
+                        }]
+                    }]
+                };
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                const enhanced = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                if (enhanced) {
+                    input.value = enhanced;
+                    showToast('Prompt enhanced with cinematic lighting & lens details');
+                }
+            } catch (e) {
+                showToast('Could not enhance prompt right now');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="wand-2" class="w-3 h-3"></i><span>Enhance</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        // MAIN GENERATE EXECUTION (Real Gemini Image & Gemini Agent APIs)
+        async function handleGenerate() {
+            const promptText = document.getElementById('promptInput').value.trim();
+            if (!promptText) {
+                showToast('Please enter a prompt first!');
+                document.getElementById('promptInput').focus();
+                return;
+            }
+
+            const submitBtn = document.getElementById('generateSubmitBtn');
+            const outputArea = document.getElementById('generationOutputArea');
+            const progressBar = document.getElementById('genProgressBar');
+            const percentText = document.getElementById('genPercentText');
+            const statusText = document.getElementById('genStatusText');
+            const resultContainer = document.getElementById('genResultContainer');
+            const spinner = document.getElementById('genSpinner');
+
+            submitBtn.disabled = true;
+            outputArea.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            spinner.classList.remove('hidden');
+
+            // Smooth simulated progress up to 88% while awaiting real API response
+            let progress = 12;
+            progressBar.style.width = `${progress}%`;
+            percentText.textContent = `${progress}%`;
+
+            const timer = setInterval(() => {
+                if (progress < 88) {
+                    progress += Math.floor(Math.random() * 9) + 3;
+                    if (progress > 88) progress = 88;
+                    progressBar.style.width = `${progress}%`;
+                    percentText.textContent = `${progress}%`;
+                }
+            }, 450);
+
+            const aspectRatio = document.getElementById('aspectRatioSelect').value;
+            const modelName = document.getElementById('modelSelect').value;
+            const apiKey = state.customGeminiKey || "";
+
+            try {
+                if (state.activeTab === 'AI Image') {
+                    statusText.textContent = `Rendering ${aspectRatio} frame via ${modelName} (Gemini 3.1 Flash Image)...`;
+
+                    const parts = [{ text: promptText }];
+                    if (state.refImageBase64 && state.refImageMime) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: state.refImageMime,
+                                data: state.refImageBase64
+                            }
+                        });
+                    }
+
+                    const payload = {
+                        contents: [{ role: 'user', parts }],
+                        generationConfig: {
+                            responseModalities: ['IMAGE'],
+                            imageConfig: { aspectRatio }
+                        }
+                    };
+
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+                    const response = await fetchWithBackoff(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+                    if (!imgPart) {
+                        throw new Error(result?.error?.message || 'Image generation returned no visual payload.');
+                    }
+
+                    const imageUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+
+                    clearInterval(timer);
+                    progressBar.style.width = '100%';
+                    percentText.textContent = '100%';
+                    spinner.classList.add('hidden');
+                    statusText.textContent = `Generated with ${modelName} · ${aspectRatio}`;
+
+                    resultContainer.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                            <div class="md:col-span-7 rounded-2xl overflow-hidden border border-white/15 bg-black/40 relative group">
+                                <img src="${imageUrl}" alt="AI Generated" class="w-full max-h-[420px] object-contain mx-auto">
+                            </div>
+                            <div class="md:col-span-5 space-y-3">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-[11px] text-emerald-300">
+                                    <i data-lucide="check" class="w-3 h-3"></i> Render Complete
+                                </div>
+                                <p class="text-xs text-gray-300 leading-relaxed bg-white/[0.03] p-3 rounded-xl border border-white/10">
+                                    "${escapeHtml(promptText)}"
+                                </p>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="${imageUrl}" download="dreamina-ai-render.png" class="flex-1 py-2 px-3 rounded-full bg-white text-black text-xs font-semibold text-center hover:bg-cyan-50 transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+                                    </a>
+                                    <button onclick="sendGeneratedToCanvas('${imageUrl}', '${escapeHtml(promptText).replace(/'/g, "\\'")}')" class="py-2 px-3.5 rounded-full glass-pill text-xs text-cyan-200 hover:border-cyan-400/40 flex items-center gap-1.5">
+                                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Send to Canvas
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    resultContainer.classList.remove('hidden');
+                    lucide.createIcons();
+
+                    saveSessionToSidebar({
+                        type: 'AI Image',
+                        prompt: promptText,
+                        imageUrl,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+
+                } else {
+                    // AI Agent / Drama Studio / Video Shot-List / Audio Script Mode via Gemini 3 Flash
+                    statusText.textContent = `Synthesizing ${state.activeTab} director blueprint via Gemini 3 Flash...`;
+
+                    const systemInstruction = `You are DreaminaAI Creative Director (${state.activeTab} Engine). Produce a sleek, structured, production-ready creative output (storyboard scenes, camera movements, lighting notes, or voiceover/music arrangement) formatted cleanly with clear headings and bullet points. Keep it concise, inspiring, and actionable.`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: `Mode: ${state.activeTab} | Aspect: ${aspectRatio} | Request: ${promptText}` }] }],
+                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                    };
+
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    const response = await fetchWithBackoff(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    const textOutput = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!textOutput) {
+                        throw new Error(result?.error?.message || 'Agent did not return a response.');
+                    }
+
+                    clearInterval(timer);
+                    progressBar.style.width = '100%';
+                    percentText.textContent = '100%';
+                    spinner.classList.add('hidden');
+                    statusText.textContent = `${state.activeTab} Blueprint Ready`;
+
+                    const formattedHtml = escapeHtml(textOutput)
+                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-cyan-200">$1</strong>')
+                        .replace(/\n/g, '<br>');
+
+                    resultContainer.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="p-4 rounded-2xl bg-black/40 border border-white/10 text-xs sm:text-sm text-gray-200 leading-relaxed max-h-80 overflow-y-auto">
+                                ${formattedHtml}
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] text-gray-400">Powered by Gemini 3 Flash Creative Engine</span>
+                                <button onclick="visualizeFirstSceneFromAgent()" class="px-4 py-1.5 rounded-full bg-cyan-400 text-black text-xs font-semibold hover:bg-cyan-300 transition-all flex items-center gap-1.5">
+                                    <i data-lucide="image" class="w-3.5 h-3.5"></i> Render Keyframe in AI Image
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    resultContainer.classList.remove('hidden');
+                    lucide.createIcons();
+
+                    saveSessionToSidebar({
+                        type: state.activeTab,
+                        prompt: promptText,
+                        textOutput,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+                }
+
+            } catch (error) {
+                clearInterval(timer);
+                spinner.classList.add('hidden');
+                progressBar.style.width = '100%';
+                progressBar.classList.add('bg-red-500');
+                statusText.textContent = 'Generation Notice';
+                resultContainer.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-red-500/10 border border-red-400/25 text-xs text-red-200">
+                        ${escapeHtml(error.message)} — Check your prompt or open <strong>API Setup</strong> in the top bar to configure a custom key.
+                    </div>
+                `;
+                resultContainer.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function visualizeFirstSceneFromAgent() {
+            const currentPrompt = document.getElementById('promptInput').value;
+            selectPromptTab('AI Image');
+            document.getElementById('promptInput').value = `Cinematic keyframe still from: ${currentPrompt}`;
+            handleGenerate();
+        }
+
+        // Save Session to Left Sidebar
+        function saveSessionToSidebar(session) {
+            state.sessions.unshift(session);
+            document.getElementById('sessionCountBadge').textContent = state.sessions.length;
+            const list = document.getElementById('sessionsList');
+            list.innerHTML = state.sessions.slice(0, 6).map((s, idx) => `
+                <button onclick="restoreSession(${idx})" class="w-full flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] text-left transition-all">
+                    ${s.imageUrl 
+                        ? `<img src="${s.imageUrl}" class="w-8 h-8 rounded-lg object-cover flex-shrink-0 border border-white/10">`
+                        : `<div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/20 flex items-center justify-center text-cyan-300 flex-shrink-0"><i data-lucide="file-text" class="w-3.5 h-3.5"></i></div>`
+                    }
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-medium text-gray-200 truncate">${escapeHtml(s.prompt)}</p>
+                        <span class="text-[10px] text-gray-500">${s.type} · ${s.timestamp}</span>
+                    </div>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function restoreSession(index) {
+            const s = state.sessions[index];
+            if (!s) return;
+            selectPromptTab(s.type);
+            document.getElementById('promptInput').value = s.prompt;
+            showToast(`Restored session from ${s.timestamp}`);
+        }
+
+        // Spatial Canvas Helpers
+        function sendGeneratedToCanvas(imageUrl, caption) {
+            switchWorkspaceMode('canvas');
+            const board = document.getElementById('spatialBoard');
+            const node = document.createElement('div');
+            const offset = (board.children.length * 28) % 180;
+            node.className = 'canvas-node absolute w-64 glass-panel rounded-2xl p-3 cursor-move select-none border border-cyan-400/30 shadow-xl';
+            node.style.top = `${30 + offset}px`;
+            node.style.left = `${40 + offset}px`;
+            node.innerHTML = `
+                <img src="${imageUrl}" class="w-full h-36 object-cover rounded-xl mb-2 pointer-events-none">
+                <span class="text-[10px] font-semibold text-cyan-300">AI Render</span>
+                <p class="text-xs text-gray-200 line-clamp-2 mt-0.5">${caption}</p>
+            `;
+            board.appendChild(node);
+            makeDraggable(node);
+            showToast('Added generated render to Spatial Canvas');
+        }
+
+        function addCanvasNote() {
+            const board = document.getElementById('spatialBoard');
+            const node = document.createElement('div');
+            node.className = 'canvas-node absolute top-24 left-24 w-60 glass-panel rounded-2xl p-3.5 cursor-move select-none border border-amber-400/30';
+            node.innerHTML = `
+                <span class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Creative Note</span>
+                <div contenteditable="true" class="text-xs text-gray-200 mt-1.5 focus:outline-none">Click to type scene lighting or camera notes...</div>
+            `;
+            board.appendChild(node);
+            makeDraggable(node);
+        }
+
+        function makeDraggable(el) {
+            let isDown = false, startX, startY, origLeft, origTop;
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.isContentEditable) return;
+                isDown = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                origLeft = el.offsetLeft;
+                origTop = el.offsetTop;
+                el.style.zIndex = 30;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                el.style.left = `${origLeft + (e.clientX - startX)}px`;
+                el.style.top = `${origTop + (e.clientY - startY)}px`;
+            });
+            window.addEventListener('mouseup', () => {
+                isDown = false;
+                el.style.zIndex = 10;
+            });
+        }
+        document.querySelectorAll('.canvas-node').forEach(makeDraggable);
+
+        // Modals & Utility Helpers
+        function openApiModal() {
+            document.getElementById('apiModal').classList.remove('hidden');
+            document.getElementById('apiModal').classList.add('flex');
+        }
+        function closeApiModal() {
+            document.getElementById('apiModal').classList.add('hidden');
+            document.getElementById('apiModal').classList.remove('flex');
+        }
+        function saveApiKeys() {
+            state.customGeminiKey = document.getElementById('customGeminiKey').value.trim();
+            state.falKey = document.getElementById('falApiKey').value.trim();
+            state.replicateKey = document.getElementById('replicateKey').value.trim();
+            state.elevenLabsKey = document.getElementById('elevenLabsKey').value.trim();
+
+            localStorage.setItem('dreamina_gemini_key', state.customGeminiKey);
+            localStorage.setItem('dreamina_fal_key', state.falKey);
+            localStorage.setItem('dreamina_rep_key', state.replicateKey);
+            localStorage.setItem('dreamina_11_key', state.elevenLabsKey);
+
+            closeApiModal();
+            showToast('API Vault settings saved locally');
+        }
+
+        function copyIntegrationSnippet() {
+            const code = document.getElementById('integrationSnippet').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Vercel integration snippet copied to clipboard');
+        }
+
+        function openUpgradeModal() {
+            document.getElementById('upgradeModal').classList.remove('hidden');
+            document.getElementById('upgradeModal').classList.add('flex');
+        }
+        function closeUpgradeModal() {
+            document.getElementById('upgradeModal').classList.add('hidden');
+            document.getElementById('upgradeModal').classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3400);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
